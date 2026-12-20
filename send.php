@@ -75,16 +75,18 @@ $cleanText = static function ($value, int $maxLength = 500): string {
     return substr($text, 0, $maxLength);
 };
 
-$source      = $cleanText($data['source'] ?? 'Сайт СТИКС', 120);
-$service     = $cleanText($data['service'] ?? '', 200);
-$comment     = $cleanText($data['comment'] ?? '', 500);
-$calcTotal   = $cleanText($data['calc_total'] ?? '', 60);
-$calcSummary = $cleanText($data['calc_summary'] ?? '', 1000);
+$contactMethod = $cleanText($data['contact_method'] ?? 'MAX', 50);
+$source        = $cleanText($data['source'] ?? 'Сайт СТИКС', 120);
+$service       = $cleanText($data['service'] ?? '', 200);
+$comment       = $cleanText($data['comment'] ?? '', 500);
+$calcTotal     = $cleanText($data['calc_total'] ?? '', 60);
+$calcSummary   = $cleanText($data['calc_summary'] ?? '', 1000);
 
 $lines = [
     'Новая заявка — Ритуальная компания «СТИКС» (г. Павловск)',
     'Источник: ' . $source,
     'Телефон: ' . $cleanText($phoneRaw, 30),
+    'Способ связи: ' . $contactMethod,
 ];
 
 if ($service !== '') {

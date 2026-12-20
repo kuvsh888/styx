@@ -415,6 +415,9 @@
       if (startedAt) {
         startedAt.value = String(Math.floor(Date.now() / 1000));
       }
+      const preferred = options.preferred || 'MAX';
+      const radio = form.querySelector('input[name="contact_method"][value="' + preferred + '"]');
+      if (radio) radio.checked = true;
     }
 
     if (titleEl) {
@@ -451,12 +454,14 @@
 
         if (type === 'request') {
           calcState.attachCalcToModal = false;
-          const title = trigger.getAttribute('data-modal-title') || 'Отправить заявку';
+          const title = trigger.getAttribute('data-modal-title') || 'Оставить заявку';
           const service = trigger.getAttribute('data-service') || '';
+          const preferred = trigger.getAttribute('data-preferred') || 'MAX';
           resetModalFormState({
             title: title,
             source: service ? 'Услуга / каталог СТИКС' : 'Заявка с сайта',
             service: service,
+            preferred: preferred,
             contextText: service ? 'Выбрано: ' + service : ''
           });
           openModalById('request-modal');
@@ -470,9 +475,10 @@
         calcState.attachCalcToModal = true;
         const summary = calcState.summaryLines.join(' · ') + ' · Итого: ' + calcState.totalFormatted;
         resetModalFormState({
-          title: 'Отправить расчёт',
+          title: 'Зафиксировать расчёт',
           source: 'Калькулятор стоимости СТИКС',
           service: calcState.activeTab === 'funeral' ? 'Организация похорон' : 'Перевозка Груз 200',
+          preferred: 'MAX',
           contextText: summary
         });
         openModalById('request-modal');
@@ -506,7 +512,8 @@
       'Кому: ' + TARGET_EMAIL,
       'Тема: Новая заявка — Ритуальная компания «СТИКС» (г. Павловск)',
       'Источник: ' + (payload.source || 'Сайт'),
-      'Телефон: ' + payload.phone
+      'Телефон: ' + payload.phone,
+      'Способ связи: ' + (payload.contact_method || 'MAX')
     ];
 
     if (payload.service) {
@@ -608,11 +615,13 @@
           return;
         }
 
+        const methodEl = form.querySelector('input[name="contact_method"]:checked');
         const sourceEl = form.querySelector('input[name="source"]');
         const serviceEl = form.querySelector('input[name="service"]');
 
         const payload = {
           phone: phoneInput.value.trim(),
+          contact_method: methodEl ? methodEl.value : 'MAX',
           comment: commentInput ? commentInput.value.trim() : '',
           source: sourceEl ? sourceEl.value : 'Сайт СТИКС',
           service: serviceEl ? serviceEl.value : '',
